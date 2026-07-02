@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruang Sāra — Reservasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10140F;
+    --bg-soft: #161B14;
+    --surface: #1B211B;
+    --line: #2C332A;
+    --ivory: #EDE8DC;
+    --ivory-dim: #A9AA9C;
+    --brass: #B08D57;
+    --brass-bright: #D6B378;
+    --focus: #E7C58C;
+  }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    background: var(--bg);
+    color: var(--ivory);
+    font-family: 'Manrope', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a{ color: inherit; }
+  .mono{ font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.03em; }
+  ::selection{ background: var(--brass); color: #10140F; }
+  :focus-visible{ outline: 2px solid var(--focus); outline-offset: 3px; }
+
+  /* ---------- NAV ---------- */
+  header{
+    position: fixed; top:0; left:0; right:0; z-index: 50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 22px 6vw;
+    background: linear-gradient(to bottom, rgba(16,20,15,0.9), transparent);
+  }
+  .brand{
+    font-family:'Fraunces', serif; font-size: 1.3rem; font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .brand span{ color: var(--brass-bright); }
+  nav ul{ display:flex; gap: 32px; list-style:none; }
+  nav a{ text-decoration:none; font-size:0.82rem; letter-spacing:0.08em; text-transform:uppercase; color: var(--ivory-dim); transition: color .2s; }
+  nav a:hover{ color: var(--brass-bright); }
+  @media (max-width: 720px){ nav{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height: 100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    position: relative;
+    padding: 120px 6vw 80px;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(176,141,87,0.10), transparent 60%),
+      var(--bg);
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(237,232,220,0.012) 3px);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-size: 0.78rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--brass); margin-bottom: 22px;
+    opacity:0; animation: rise .8s ease forwards .1s;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight: 400;
+    font-size: clamp(2.6rem, 7vw, 5.4rem);
+    line-height: 1.05; letter-spacing: -0.01em;
+    max-width: 16ch;
+    opacity:0; animation: rise .9s ease forwards .25s;
+  }
+  h1 em{ font-style: italic; color: var(--brass-bright); font-weight:300; }
+  .hero p{
+    margin-top: 22px; max-width: 44ch;
+    color: var(--ivory-dim); font-size: 1.05rem; line-height:1.6;
+    opacity:0; animation: rise .9s ease forwards .4s;
+  }
+  .hero-cta{
+    margin-top: 40px; display:flex; gap:16px; align-items:center;
+    opacity:0; animation: rise .9s ease forwards .55s;
+  }
+  .btn{
+    font-family:'Manrope', sans-serif; font-weight:600; font-size:0.88rem;
+    letter-spacing:0.03em;
+    padding: 15px 30px; border-radius: 2px; border:1px solid var(--brass);
+    background: var(--brass); color: #14170F; cursor:pointer;
+    text-decoration:none; display:inline-flex; align-items:center; gap:10px;
+    transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+  }
+  .btn:hover{ background: var(--brass-bright); transform: translateY(-2px); box-shadow: 0 10px 30px -10px rgba(176,141,87,0.5); }
+  .btn.ghost{ background: transparent; color: var(--ivory); }
+  .btn.ghost:hover{ background: rgba(237,232,220,0.06); }
+
+  @keyframes rise{ from{ opacity:0; transform: translateY(16px);} to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){
+    .eyebrow, h1, .hero p, .hero-cta{ animation: none !important; opacity:1 !important; }
+  }
+
+  .scroll-hint{
+    position:absolute; bottom: 34px; left:50%; transform:translateX(-50%);
+    font-size:0.7rem; color: var(--ivory-dim); letter-spacing:0.2em; text-transform:uppercase;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  .scroll-hint::after{
+    content:""; width:1px; height:34px; background: linear-gradient(var(--brass), transparent);
+    animation: drop 1.8s ease-in-out infinite;
+  }
+  @keyframes drop{ 0%{ opacity:0; transform: scaleY(0); transform-origin: top;} 40%{opacity:1; transform: scaleY(1);} 100%{ opacity:0; transform: scaleY(1);} }
+
+  /* ---------- INFO STRIP ---------- */
+  .strip{
+    display:grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .strip div{
+    padding: 34px 6vw; text-align:center;
+    border-left: 1px solid var(--line);
+  }
+  .strip div:first-child{ border-left:none; }
+  .strip .label{ font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color: var(--brass); margin-bottom:8px; }
+  .strip .value{ font-family:'Fraunces', serif; font-size:1.15rem; }
+  @media (max-width: 720px){
+    .strip{ grid-template-columns: 1fr; }
+    .strip div{ border-left:none; border-top:1px solid var(--line); }
+    .strip div:first-child{ border-top:none; }
+  }
+
+
+  /* ---------- ABOUT SECTION ---------- */
+  .about{
+    max-width:1300px;
+    margin:auto;
+    padding:120px 6vw;
+}
+
+.section-title{
+    text-align:center;
+    margin-bottom:70px;
+}
+
+.section-title span{
+    color:var(--brass);
+    letter-spacing:4px;
+    font-size:13px;
+}
+
+.section-title h2{
+    font-family:'Fraunces', serif;
+    font-size:48px;
+    margin:20px 0;
+}
+
+.section-title p{
+    max-width:700px;
+    margin:auto;
+    color:var(--ivory-dim);
+    line-height:1.8;
+}
+
+.gallery{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.card{
+    position:relative;
+    overflow:hidden;
+    border-radius:10px;
+    height:320px;
+}
+
+.large{
+    grid-column:span 2;
+}
+
+.wide{
+    grid-column:span 2;
+}
+
+.card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:.5s;
+}
+
+.card:hover img{
+    transform:scale(1.08);
+}
+
+.overlay{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(to top,
+        rgba(0,0,0,.8),
+        transparent);
+    display:flex;
+    flex-direction:column;
+    justify-content:end;
+    padding:25px;
+}
+
+.overlay h3{
+    font-family:'Fraunces';
+    font-size:28px;
+}
+
+.overlay p{
+    color:#ddd;
+    margin-top:8px;
+}
+
+/* ---------- STATS ---------- */
+.stats{
+    margin-top:70px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:30px;
+    border-top:1px solid var(--line);
+    padding-top:50px;
+}
+
+.stat{
+    text-align:center;
+}
+
+.stat h3{
+    font-family:'Fraunces', serif;
+    font-size:48px;
+    color:var(--brass-bright);
+    margin-bottom:10px;
+    font-weight:500;
+}
+
+.stat p{
+    color:var(--ivory-dim);
+    font-size:15px;
+    letter-spacing:1px;
+}
+
+@media(max-width:768px){
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+        gap:40px;
+    }
+}
+
+@media(max-width:500px){
+    .stats{
+        grid-template-columns:1fr;
+    }
+}
+
+/* ---------- CHEF ---------- */
+
+.chef{
+    padding:120px 6vw;
+    max-width:1300px;
+    margin:auto;
+}
+
+.chef-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:30px;
+    margin-top:60px;
+}
+
+.food-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    overflow:hidden;
+    transition:.35s;
+}
+
+.food-card:hover{
+    transform:translateY(-8px);
+    border-color:var(--brass);
+}
+
+.food-card img{
+    width:100%;
+    height:280px;
+    object-fit:cover;
+}
+
+.food-card h3{
+    font-family:'Fraunces',serif;
+    font-size:28px;
+    padding:25px 25px 10px;
+}
+
+.food-card .desc{
+    padding:0 25px;
+    color:var(--ivory-dim);
+    line-height:1.7;
+    min-height:60px;
+}
+
+.food-card .price{
+    display:block;
+    padding:25px;
+    font-size:22px;
+    color:var(--brass-bright);
+    font-family:'Fraunces',serif;
+}
+
+.menu-btn{
+    text-align:center;
+    margin-top:60px;
+}
+
+@media(max-width:900px){
+
+.chef-grid{
+grid-template-columns:1fr;
+}
+
+.food-card img{
+height:240px;
+}
+
+}
+
+/* ---------- TESTIMONIAL ---------- */
+
+.testimonial{
+    padding:120px 6vw;
+    background:var(--bg-soft);
+}
+
+.testimonial-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:30px;
+    margin-top:60px;
+}
+
+.testimonial-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:40px;
+    transition:.35s;
+}
+
+.testimonial-card:hover{
+    border-color:var(--brass);
+    transform:translateY(-6px);
+}
+
+.stars{
+    color:var(--brass-bright);
+    font-size:20px;
+    letter-spacing:3px;
+    margin-bottom:25px;
+}
+
+.quote{
+    font-family:'Fraunces', serif;
+    font-size:24px;
+    line-height:1.5;
+    color:var(--ivory);
+    min-height:150px;
+}
+
+.guest{
+    display:block;
+    margin-top:30px;
+    color:var(--ivory-dim);
+    font-size:15px;
+    letter-spacing:1px;
+}
+
+@media(max-width:900px){
+
+.testimonial-grid{
+grid-template-columns:1fr;
+}
+
+.quote{
+min-height:auto;
+}
+
+}
+
+/* ---------- RESERVATION SECTION ---------- */
+  .reserve{
+    padding: 110px 6vw 140px;
+    display:grid; grid-template-columns: 0.9fr 1.1fr; gap: 70px;
+    max-width: 1280px; margin: 0 auto;
+  }
+  @media (max-width: 980px){ .reserve{ grid-template-columns: 1fr; gap: 60px; } }
+
+  .reserve-intro .eyebrow2{
+    font-size:0.78rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--brass); margin-bottom:18px;
+  }
+  .reserve-intro h2{
+    font-family:'Fraunces', serif; font-weight:400; font-size: clamp(2rem, 3.4vw, 2.8rem);
+    line-height:1.15; margin-bottom: 22px;
+  }
+  .reserve-intro p{ color: var(--ivory-dim); line-height:1.75; margin-bottom: 30px; }
+  .info-list{ list-style:none; display:flex; flex-direction:column; gap:18px; }
+  .info-list li{ display:flex; gap:16px; align-items:flex-start; font-size:0.95rem; color: var(--ivory-dim); line-height:1.6; }
+  .info-list b{ color: var(--ivory); font-weight:600; display:block; margin-bottom: 2px; }
+  .info-list .ico{ color: var(--brass-bright); font-family:'Fraunces',serif; font-size:1.1rem; width:20px; flex-shrink:0; }
+
+  /* ---------- TICKET CARD ---------- */
+  .ticket-wrap{ perspective: 1600px; }
+  .ticket{
+    position:relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 40px 80px -40px rgba(0,0,0,0.7);
+    transition: transform .6s cubic-bezier(.4,0,.2,1), opacity .5s ease;
+  }
+  .ticket-top{ padding: 38px 38px 30px; }
+  .ticket-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom: 30px; padding-bottom: 22px; border-bottom: 1px dashed var(--line);
+  }
+  .ticket-head .t-name{ font-family:'Fraunces', serif; font-size:1.3rem; }
+  .ticket-head .t-no{ font-size:0.72rem; color: var(--ivory-dim); }
+
+  .field{ margin-bottom: 22px; }
+  .field label{
+    display:block; font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase;
+    color: var(--brass); margin-bottom: 9px;
+  }
+  .row2{ display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+  input, select, textarea{
+    width:100%; background: var(--bg-soft); border: 1px solid var(--line);
+    color: var(--ivory); font-family:'Manrope',sans-serif; font-size:0.95rem;
+    padding: 13px 14px; border-radius: 2px; transition: border-color .2s, background .2s;
+  }
+  input::placeholder, textarea::placeholder{ color: #63695D; }
+  input:focus, select:focus, textarea:focus{ border-color: var(--brass); background: #1F251C; outline:none; }
+  select{ appearance:none; cursor:pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23B08D57'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position: right 14px center;
+  }
+  textarea{ resize: vertical; min-height: 70px; font-family:'Manrope',sans-serif; }
+
+  .guest-stepper{
+    display:flex; align-items:center; justify-content:space-between;
+    background: var(--bg-soft); border:1px solid var(--line); border-radius:2px; padding: 6px 8px;
+  }
+  .guest-stepper button{
+    width:34px; height:34px; border-radius:2px; border:1px solid var(--line);
+    background: transparent; color: var(--brass-bright); font-size:1.1rem; cursor:pointer;
+    transition: background .2s;
+  }
+  .guest-stepper button:hover{ background: rgba(176,141,87,0.15); }
+  .guest-stepper .count{ font-family:'IBM Plex Mono', monospace; font-size:1.05rem; }
+
+  .time-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
+  .time-slot{
+    padding: 10px 4px; text-align:center; font-family:'IBM Plex Mono', monospace; font-size:0.82rem;
+    background: var(--bg-soft); border:1px solid var(--line); border-radius:2px; cursor:pointer;
+    color: var(--ivory-dim); transition: all .2s;
+  }
+  .time-slot:hover{ border-color: var(--brass); color: var(--ivory); }
+  .time-slot.active{ background: var(--brass); color: #14170F; border-color: var(--brass); font-weight:600; }
+  .time-slot.disabled{ opacity: 0.3; pointer-events:none; text-decoration: line-through; }
+
+  .perforation{
+    position:relative; height: 0; border-top: 1.5px dashed var(--line);
+    margin: 0 0;
+  }
+  .perforation::before, .perforation::after{
+    content:""; position:absolute; top:-11px; width:22px; height:22px; border-radius:50%; background: var(--bg);
+  }
+  .perforation::before{ left:-49px; }
+  .perforation::after{ right:-49px; }
+
+  .ticket-bottom{ padding: 26px 38px 34px; display:flex; align-items:center; justify-content:space-between; gap: 20px; }
+  .ticket-bottom .stub-label{ font-size:0.7rem; color: var(--ivory-dim); letter-spacing:0.1em; text-transform:uppercase; }
+  .ticket-bottom .stub-sub{ font-family:'Fraunces', serif; font-style:italic; color: var(--brass-bright); font-size:0.95rem; margin-top:4px; }
+  .submit-btn{
+    font-family:'Manrope', sans-serif; font-weight:700; font-size:0.9rem;
+    padding:16px 32px; background: var(--brass); color:#14170F; border:none; border-radius:2px;
+    cursor:pointer; letter-spacing:0.02em; transition: background .2s, transform .2s;
+    display:flex; align-items:center; gap:10px;
+  }
+  .submit-btn:hover{ background: var(--brass-bright); transform: translateY(-2px); }
+  .submit-btn:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+
+  .error-text{ color:#D98C6B; font-size:0.78rem; margin-top:8px; display:none; }
+  .field.invalid input, .field.invalid select{ border-color:#D98C6B; }
+  .field.invalid .error-text{ display:block; }
+
+  /* Confirmation state */
+  .ticket.confirmed .ticket-top{ display:none; }
+  .confirm-view{ display:none; padding: 50px 40px; text-align:center; }
+  .ticket.confirmed .confirm-view{ display:block; }
+  .ticket.confirmed .ticket-bottom{ display:none; }
+  .confirm-mark{
+    width:56px; height:56px; border-radius:50%; border:1px solid var(--brass);
+    display:flex; align-items:center; justify-content:center; margin: 0 auto 26px;
+    color: var(--brass-bright); font-family:'Fraunces',serif; font-size:1.6rem;
+  }
+  .confirm-view h3{ font-family:'Fraunces', serif; font-size:1.7rem; font-weight:400; margin-bottom:10px; }
+  .confirm-view p.sub{ color: var(--ivory-dim); font-size:0.92rem; margin-bottom: 34px; }
+  .confirm-detail{
+    display:grid; grid-template-columns:1fr 1fr; gap: 16px 24px;
+    text-align:left; padding: 26px 0; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line);
+    margin-bottom: 30px;
+  }
+  .confirm-detail div .k{ font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--brass); margin-bottom:5px; }
+  .confirm-detail div .v{ font-family:'IBM Plex Mono', monospace; font-size:0.95rem; }
+  .confirm-view .btn{ width:100%; justify-content:center; }
+
+
+ /* ---------- FIND US ---------- */
+
+.find-us{
+    padding:110px 6vw;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+}
+
+.find-grid{
+    max-width:1200px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:100px;
+}
+
+.find-item span{
+    display:block;
+    color:var(--brass);
+    letter-spacing:4px;
+    text-transform:uppercase;
+    font-size:13px;
+    margin-bottom:25px;
+}
+
+.find-item h2{
+    font-family:'Fraunces',serif;
+    font-size:42px;
+    font-weight:400;
+    line-height:1.2;
+    margin-bottom:10px;
+}
+
+.find-item p{
+    color:var(--ivory-dim);
+    line-height:1.8;
+}
+
+.find-link{
+    display:inline-block;
+    margin-top:40px;
+    text-decoration:none;
+    color:var(--brass-bright);
+    border-bottom:1px solid transparent;
+    transition:.3s;
+    font-weight:600;
+}
+
+.find-link:hover{
+    border-color:var(--brass-bright);
+}
+
+.schedule{
+    display:flex;
+    flex-direction:column;
+    gap:35px;
+    margin-top:5px;
+}
+
+.schedule h3{
+    font-family:'Fraunces',serif;
+    font-size:26px;
+    font-weight:400;
+    margin-bottom:8px;
+}
+
+.schedule p{
+    color:var(--ivory-dim);
+}
+
+@media(max-width:900px){
+
+.find-grid{
+    grid-template-columns:1fr;
+    gap:60px;
+}
+
+.find-item h2{
+    font-size:34px;
+}
+
+.schedule h3{
+    font-size:22px;
+}
+
+}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top: 1px solid var(--line);
+    padding: 50px 6vw 40px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;
+    color: var(--ivory-dim); font-size:0.82rem;
+  }
+  footer .brand{ font-size:1.05rem; }
+  @media (max-width: 620px){ footer{ flex-direction:column; align-items:flex-start; } }
+</style>
+</head>
+<body>
+
+<!-- ---------- HEADER ---------- -->
+<header>
+  <div class="brand">Ruang <span>Sāra</span></div>
+  <nav>
+    <ul>
+        <li><a href="#tentang">Tentang</a></li>
+        <li><a href="#reserve">Reservasi</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ---------- HERO ---------- -->
+<section class="hero">
+  <div class="eyebrow">Meja terbatas, disiapkan setiap malam</div>
+  <h1>Satu meja, <em>satu cerita</em>, disiapkan untuk Anda</h1>
+  <p>Ruang Sāra menerima reservasi terbatas per sesi agar setiap tamu mendapat perhatian penuh dari dapur kami. Pesan meja Anda dalam hitungan menit.</p>
+  <div class="hero-cta">
+    <a href="#reserve" class="btn">Pesan Meja Sekarang →</a>
+    <a href="assets/menu.pdf" class="btn ghost" target="_blank">
+    Lihat Menu
+    </a>
+  </div>
+</section>
+
+<!-- ---------- INFO STRIP ---------- -->
+<div class="strip">
+  <div>
+    <div class="label">Open Daily</div>
+    <div class="value mono">13.00 — 23.00</div>
+  </div>
+  <div>
+    <div class="label">Reservation Only</div>
+    <div class="value mono">Limited Seating</div>
+  </div>
+  <div>
+    <div class="label">Since</div>
+    <div class="value mono">2019</div>
+  </div>
+</div>
+
+<!-- ---------- ABOUT ---------- -->
+<section class="about" id="tentang">
+
+    <div class="section-title">
+        <span>ABOUT US</span>
+        <h2>Experience More Than Dining</h2>
+
+        <p>
+            Ruang Sāra menghadirkan perpaduan cita rasa modern,
+            suasana hangat, dan pelayanan personal untuk menciptakan
+            pengalaman bersantap yang tak terlupakan.
+        </p>
+    </div>
+
+    <div class="gallery">
+
+        <div class="card large">
+            <img src="assets/restaurant.png">
+            <div class="overlay">
+                <h3>Restaurant Interior</h3>
+                <p>Elegant & Cozy Ambience</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="assets/finedining.png">
+            <div class="overlay">
+                <h3>Fine Dining</h3>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="assets/proposal.png">
+            <div class="overlay">
+                <h3>Proposal</h3>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="assets/birthday.png">
+            <div class="overlay">
+                <h3>Birthday Party</h3>
+            </div>
+        </div>
+
+        <div class="card wide">
+            <img src="assets/meeting.png">
+            <div class="overlay">
+                <h3>Corporate Meeting</h3>
+            </div>
+        </div>
+
+    </div>
+        </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            <h3>1500+</h3>
+            <p>Guests Served</p>
+        </div>
+
+        <div class="stat">
+            <h3>500+</h3>
+            <p>Private Events</p>
+        </div>
+
+        <div class="stat">
+            <h3>4.9★</h3>
+            <p>Customer Rating</p>
+        </div>
+
+        <div class="stat">
+            <h3>Since 2019</h3>
+            <p>Creating Memorable Moments</p>
+        </div>
+
+    </div>
+
+</section>
+
+</section>
+
+<!-- ---------- CHEF RECOMMENDATION ---------- -->
+
+<section class="chef">
+
+    <div class="section-title">
+        <span>CHEF'S RECOMMENDATION</span>
+
+        <h2>Signature Dishes</h2>
+
+        <p>
+            Crafted with premium ingredients and perfected by our chef,
+            each dish is designed to deliver a memorable dining experience.
+        </p>
+    </div>
+
+    <div class="chef-grid">
+
+        <div class="food-card">
+
+            <img src="assets/wagyu.png">
+
+            <h3>Dry Aged Wagyu</h3>
+
+            <p class="desc">
+                Premium Australian Wagyu with truffle butter.
+            </p>
+
+            <span class="price">Rp420.000</span>
+
+        </div>
+
+        <div class="food-card">
+
+            <img src="assets/salmon.png">
+
+            <h3>Grilled Salmon</h3>
+
+            <p class="desc">
+                Norwegian salmon with lemon cream sauce.
+            </p>
+
+            <span class="price">Rp265.000</span>
+
+        </div>
+
+        <div class="food-card">
+
+            <img src="assets/tiramisu.png">
+
+            <h3>Matcha Tiramisu</h3>
+
+            <p class="desc">
+                Homemade dessert with premium matcha.
+            </p>
+
+            <span class="price">Rp78.000</span>
+
+        </div>
+
+    </div>
+
+    <div class="menu-btn">
+        <a href="assets/menu.pdf" target="_blank" class="btn">
+            View Full Menu →
+        </a>
+    </div>
+
+</section>
+
+
+<!-- ---------- TESTIMONIAL ---------- -->
+<section class="testimonial">
+
+    <div class="section-title">
+        <span>OUR GUESTS</span>
+
+        <h2>Memorable Experiences</h2>
+
+        <p>
+            Every table tells a different story.
+            Here's what our guests have shared after dining at Ruang Sāra.
+        </p>
+    </div>
+
+    <div class="testimonial-grid">
+
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+
+            <p class="quote">
+                "Perfect place for our proposal.
+                Everything was beautiful."
+            </p>
+
+            <span class="guest">
+                — Amanda L.
+            </span>
+        </div>
+
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+
+            <p class="quote">
+                "Best steak in Jakarta.
+                The ambience is incredible."
+            </p>
+
+            <span class="guest">
+                — Michael
+            </span>
+        </div>
+
+        <div class="testimonial-card">
+            <div class="stars">★★★★★</div>
+
+            <p class="quote">
+                "Highly recommended for
+                corporate dinner."
+            </p>
+
+            <span class="guest">
+                — PT ABC Indonesia
+            </span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ---------- RESERVATION ---------- -->
+<section class="reserve" id="reserve">
+  <div class="reserve-intro" id="tentang">
+    <div class="eyebrow2">Reservasi</div>
+    <h2>Isi tiket meja Anda</h2>
+    <p>Pilih tanggal, jam, dan jumlah tamu di sebelah kanan. Tim kami akan mengonfirmasi dalam waktu singkat — atau langsung terkonfirmasi untuk sesi reguler.</p>
+    <ul class="info-list">
+      <li><span class="ico">01</span><div><b>Sesi Makan Malam</b>Reservasi dibuka mulai pukul 17.30, sesi terakhir masuk pukul 22.00.</div></li>
+      <li><span class="ico">02</span><div><b>Rombongan Besar</b>Untuk 9 tamu atau lebih, silakan hubungi kami langsung agar kami siapkan meja khusus.</div></li>
+      <li><span class="ico">03</span><div><b>Kebijakan Pembatalan</b>Pembatalan gratis hingga 4 jam sebelum jadwal reservasi Anda.</div></li>
+    </ul>
+  </div>
+
+  <div class="ticket-wrap">
+    <div class="ticket" id="ticket">
+      <div class="ticket-top">
+        <div class="ticket-head">
+          <div class="t-name">Tiket Reservasi</div>
+          <div class="t-no mono" id="ticketNo">NO. — — —</div>
+        </div>
+
+        <form id="reserveForm" novalidate>
+          <div class="row2">
+            <div class="field" id="f-name">
+              <label for="name">Nama Pemesan</label>
+              <input type="text" id="name" placeholder="Nama lengkap" required>
+              <div class="error-text">Mohon isi nama Anda.</div>
+            </div>
+            <div class="field" id="f-phone">
+              <label for="phone">Nomor Telepon</label>
+              <input type="tel" id="phone" placeholder="08xx‑xxxx‑xxxx" required>
+              <div class="error-text">Mohon isi nomor yang valid.</div>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field" id="f-date">
+              <label for="date">Tanggal</label>
+              <input type="date" id="date" required>
+              <div class="error-text">Pilih tanggal reservasi.</div>
+            </div>
+            <div class="field" id="f-guests">
+              <label>Jumlah Tamu</label>
+              <div class="guest-stepper">
+                <button type="button" id="minusGuest" aria-label="Kurangi tamu">−</button>
+                <span class="count mono" id="guestCount">2 Tamu</span>
+                <button type="button" id="plusGuest" aria-label="Tambah tamu">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" id="f-time">
+            <label>Pilih Jam</label>
+            <div class="time-grid" id="timeGrid"></div>
+            <div class="error-text">Pilih salah satu jam yang tersedia.</div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Catatan (opsional)</label>
+            <textarea id="notes" placeholder="Alergi makanan, perayaan khusus, preferensi tempat duduk..."></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="perforation"></div>
+
+      <div class="ticket-bottom">
+        <div>
+          <div class="stub-label">Total Tamu</div>
+          <div class="stub-sub" id="stubSummary">2 tamu · belum dijadwalkan</div>
+        </div>
+        <button class="submit-btn" id="submitBtn" type="button">Konfirmasi Meja →</button>
+      </div>
+
+      <div class="confirm-view">
+        <div class="confirm-mark">✓</div>
+        <h3>Meja Anda telah dipesan</h3>
+        <p class="sub">Konfirmasi telah dikirim ke nomor telepon Anda. Sampai jumpa di Ruang Sāra.</p>
+        <div class="confirm-detail">
+          <div><div class="k">Atas Nama</div><div class="v" id="cName">—</div></div>
+          <div><div class="k">Jumlah Tamu</div><div class="v" id="cGuests">—</div></div>
+          <div><div class="k">Tanggal</div><div class="v" id="cDate">—</div></div>
+          <div><div class="k">Jam</div><div class="v" id="cTime">—</div></div>
+          <div><div class="k">No. Tiket</div><div class="v" id="cNo">—</div></div>
+          <div><div class="k">Telepon</div><div class="v" id="cPhone">—</div></div>
+        </div>
+        <a href="#" class="btn ghost" id="newResBtn">Buat Reservasi Baru</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- FIND US ---------- -->
+<section class="find-us" id="kontak">
+
+    <div class="find-grid">
+
+        <div class="find-item">
+
+            <span>Find Us</span>
+
+            <h2>Jl. Kemang Raya No.21</h2>
+
+            <p>Jakarta Selatan</p>
+
+            <a href="https://maps.google.com/?q=Jl.+Kemang+Raya+No.+21+Jakarta+Selatan"
+               target="_blank"
+               class="find-link">
+                Google Maps →
+            </a>
+
+        </div>
+
+        <div class="find-item">
+
+            <span>Opening Hours</span>
+
+            <div class="schedule">
+
+                <div>
+                    <h3>Monday — Sunday</h3>
+                    <p>13.00 — 23.00</p>
+                </div>
+
+                <div>
+                    <h3>Reservation</h3>
+                    <p>+62 812-0000-0000</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ---------- FOOTER ---------- -->
+<footer>
+    <div class="brand">
+        Ruang <span style="color:var(--brass-bright)">Sāra</span>
+    </div>
+
+    <div>
+        © 2026 Ruang Sāra. All Rights Reserved.
+    </div>
+</footer>
+
+<script>
+  // Ticket number
+  const ticketNo = 'NO. ' + Math.floor(1000 + Math.random()*9000);
+  document.getElementById('ticketNo').textContent = ticketNo;
+
+  // Min date = today
+  const dateInput = document.getElementById('date');
+  const today = new Date();
+  dateInput.min = today.toISOString().split('T')[0];
+
+  // Guest stepper
+  let guests = 2;
+  const guestCountEl = document.getElementById('guestCount');
+  document.getElementById('plusGuest').addEventListener('click', () => {
+    if(guests < 12){ guests++; updateGuests(); }
+  });
+  document.getElementById('minusGuest').addEventListener('click', () => {
+    if(guests > 1){ guests--; updateGuests(); }
+  });
+  function updateGuests(){
+    guestCountEl.textContent = guests + (guests === 1 ? ' Tamu' : ' Tamu');
+    updateSummary();
+  }
+
+  // Time slots
+  const slots = ['17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30','22:00'];
+  const disabledSlots = ['19:00','20:30']; // contoh slot penuh
+  const timeGrid = document.getElementById('timeGrid');
+  let selectedTime = null;
+  slots.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'time-slot' + (disabledSlots.includes(t) ? ' disabled' : '');
+    el.textContent = t;
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      selectedTime = t;
+      document.getElementById('f-time').classList.remove('invalid');
+      updateSummary();
+    });
+    timeGrid.appendChild(el);
+  });
+
+  function updateSummary(){
+    const summaryEl = document.getElementById('stubSummary');
+    const dateVal = dateInput.value;
+    let parts = [guests + ' tamu'];
+    if(dateVal){
+      const d = new Date(dateVal + 'T00:00:00');
+      parts.push(d.toLocaleDateString('id-ID', {day:'numeric', month:'short'}));
+    }
+    if(selectedTime) parts.push(selectedTime);
+    summaryEl.textContent = parts.join(' · ') + (dateVal || selectedTime ? '' : ' · belum dijadwalkan');
+  }
+  dateInput.addEventListener('change', updateSummary);
+
+  // Validation + submit
+  function validateField(id, condition){
+    const field = document.getElementById(id);
+    if(!condition){ field.classList.add('invalid'); return false; }
+    field.classList.remove('invalid');
+    return true;
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const dateVal = dateInput.value;
+
+    const validName = validateField('f-name', name.length > 1);
+    const validPhone = validateField('f-phone', phone.length >= 8);
+    const validDate = validateField('f-date', !!dateVal);
+    const validTime = validateField('f-time', !!selectedTime);
+
+    if(!(validName && validPhone && validDate && validTime)) return;
+
+    // Fill confirmation
+    document.getElementById('cName').textContent = name;
+    document.getElementById('cGuests').textContent = guests + ' Tamu';
+    const d = new Date(dateVal + 'T00:00:00');
+    document.getElementById('cDate').textContent = d.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    document.getElementById('cTime').textContent = selectedTime + ' WIB';
+    document.getElementById('cNo').textContent = ticketNo.replace('NO. ', '#');
+    document.getElementById('cPhone').textContent = phone;
+
+    document.getElementById('ticket').classList.add('confirmed');
+  });
+
+  document.getElementById('newResBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('ticket').classList.remove('confirmed');
+    document.getElementById('reserveForm').reset();
+    guests = 2; updateGuests();
+    selectedTime = null;
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+    updateSummary();
+  });
+
+  updateSummary();
+</script>
+
+</body>
+</html>
